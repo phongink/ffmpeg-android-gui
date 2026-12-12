@@ -1,0 +1,6 @@
+FFmpeg Kit for Android 16KB 6.1.1 by Moiz Hassan Khan, based on FFmpegKit by Arthenica
+https://github.com/moizhassankh/ffmpeg-kit-android-16KB
+https://github.com/arthenica/ffmpeg-kit
+FFmpeg https://ffmpeg.org
+See LGPL-3 and GPL-3. Android builds use the unmodified shared libraries in
+com.moizhassan.ffmpeg:ffmpeg-kit-16kb:6.1.1 and com.arthenica:smart-exception-java:0.2.1.

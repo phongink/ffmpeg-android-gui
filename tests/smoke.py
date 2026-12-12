@@ -1,0 +1,82 @@
+from playwright.sync_api import sync_playwright
+import subprocess,pathlib, tempfile, shutil
+tmp=tempfile.TemporaryDirectory()
+root=pathlib.Path(tmp.name)
+subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=640x360:rate=24','-f','lavfi','-i','sine','-t','2','-c:v','libx264','-c:a','aac',str(root/'Fractal.mp4')],check=True)
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=shutil.which('chromium'))
+ page=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+ page.set_default_timeout(3000)
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(e))
+ assets=pathlib.Path(__file__).resolve().parents[1]/'app/src/main/assets'
+ page.set_content((assets/'index.html').read_text().split('<script')[0])
+ page.add_style_tag(path=str(assets/'studio.css'))
+ for js in ['languages','app']: page.add_script_tag(path=str(assets/(js+'.js')))
+ sel=page.select_option
+ assert page.input_value('#language')=='en'
+ assert page.locator('.locale svg').is_visible()
+ name='Fractal.mp4'
+ page.locator('#file').set_input_files(root/name)
+ page.wait_for_function('document.querySelector("video").readyState>=2',timeout=5000)
+ page.wait_for_function("!document.querySelector('video').seeking")
+ page.evaluate('window.Android={processFile:(args,name,probe)=>window.jobArgs=[JSON.parse(args),name,probe],saveLanguage:()=>{}}')
+ def run():
+  page.click('#export')
+  args,n,_=page.evaluate('jobArgs')
+  args.insert(args.index('-i')+1,str(root/name))
+  target=str(root/n)
+  print(args,flush=True)
+  subprocess.run(['ffmpeg','-v','error','-y']+args+[target],check=True)
+  print('size',pathlib.Path(target).stat().st_size,flush=True)
+  page.evaluate("completeJob('done','ok')")
+  page.click('#stop')
+  return target
+ def hashframes(src,filt=[]):
+  return subprocess.check_output(['ffmpeg','-v','error','-i',str(src),'-an']+filt+['-f','md5','-'])
+ page.click('#turn')
+ assert 'rotate(90deg)' in page.get_attribute('#player','style')
+ assert hashframes(run())==hashframes(root/name,['-vf','transpose=1'])
+ page.click('#upright')
+ page.click('#left')
+ assert 'rotate(270deg)' in page.get_attribute('#player','style')
+ assert hashframes(run())==hashframes(root/name,['-vf','transpose=2'])
+ page.click('#upright')
+ page.click('#compress')
+ page.locator('#amount').fill('55')
+ print(page.inner_text('#sizeEstimate'))
+ run()
+ sel('#encoder','libvpx-vp9')
+ run()
+ sel('#language','vi')
+ page.click('#loss')
+ page.click('#videoSettings')
+ page.fill('#customWidth','2248')
+ assert '2248' in page.inner_text('#summary')
+ page.fill('#customWidth','480')
+ run()
+ page.click('#extract')
+ page.click('#outputMode summary')
+ page.click('#loss')
+ run()
+ page.click('#outputMode summary')
+ page.click('#small')
+ sel('#encoder','aac')
+ sel('#audioRate','192k')
+ run()
+ for lang in ['en','zh','ko','ja','vi']:
+  sel('#language',lang)
+  page.set_viewport_size({'width':320,'height':720})
+  assert page.evaluate('document.body.scrollWidth<=innerWidth'),lang
+ page.locator('#file').set_input_files(root/'ffm_export.m4a')
+ page.locator('#file').set_input_files(root/name)
+ assert page.get_attribute('#keep','aria-pressed')=='true'
+ page.click('#export')
+ page.evaluate("window.Android.retrySave=()=>completeJob('choose','out.mkv');completeJob('retry','ENOSPC')")
+ page.click('#retrySave')
+ assert page.is_hidden('#retrySave')
+ page.evaluate("completeJob('saving','');completeJob('done','out.mkv')")
+ page.click('#stop')
+ assert not errors,errors
+ b.close()
+tmp.cleanup()

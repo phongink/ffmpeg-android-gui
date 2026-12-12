@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFm</title>
+<link rel="stylesheet" href="studio.css">
+<body>
+<header><b><svg width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#bafa68"/><path fill="#15200f" d="M8 9h22l-3 5H14v3h10l-3 5h-7v6H8z"/></svg>FFm</b>
+<label class="locale"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><select id="language" aria-label="Ngôn ngữ"><option value="en" selected>English</option><option value="vi">Tiếng Việt</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label>
+<button id="help" aria-label="Hướng dẫn">?</button></header>
+<main>
+<div id="stage" hidden>
+<div id="screen"><video id="player" playsinline preload="auto"></video></div>
+<div id="playbar">
+<button id="play" aria-label="Phát">▶</button>
+<input type="range" id="seek" min="0" step="0.01" max="1" value="0" aria-label="Tua">
+<span id="time"></span>
+<button id="sound" aria-label="Âm thanh">♫</button>
+</div>
+<small id="unsupported" hidden data-t>Không thể phát tệp này trên thiết bị.</small>
+</div>
+
+<div id="rotator" hidden>
+<button id="left"><span>↶</span> <b data-t>Xoay trái</b></button>
+<button id="upright" data-t>Đặt lại</button>
+<button id="turn"><span>↷</span> <b data-t>Xoay phải</b></button>
+</div>
+<label class="source">
+<svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7q0-2 2-2h8l4 4h10q2 0 2 2v14q0 2-2 2H5q-2 0-2-2zM11 18h10m-5-5v10"/></svg>
+<span><strong id="name">Chọn video hoặc âm thanh</strong><small id="info">Chọn tệp trên thiết bị</small></span>
+<input type="file" id="file" accept="video/*,audio/*" aria-label="Chọn tệp"></label>
+<div id="simple">
+<div id="taskGrid">
+<button id="cut" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l12 12M8 16L20 4M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span data-t>Cắt đoạn</span></button>
+<button id="convert" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span data-t>Đổi định dạng</span></button>
+<button id="compress" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l6 6V4M9 9H4m17 12-6-6h5m-5 0v5M4 15h5v5m-6 1 6-6M20 9h-5V4m6-1-6 6"/></svg><span data-t>Nén video</span></button>
+<button id="extract" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></svg><span data-t>Tách âm thanh</span></button>
+<button id="filters" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h9m4 0h3M11 4v4M6 10v4m7 2v4"/></svg><span data-t>Bộ lọc</span></button>
+<button id="videoSettings" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4"/></svg><span data-t>Kích thước video</span></button>
+<button id="audioSettings" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg><span data-t>Âm thanh</span></button>
+<button id="remux" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM5 16H3V3h11v2"/></svg><span data-t>Đổi đuôi giữ gốc</span></button>
+</div>
+<div id="panel" hidden>
+<div class="line"><b id="title"></b><button id="done" data-t>Xong</button></div>
+<div class="trim" hidden id="trim">
+<div class="line"><button id="reset" data-t>Toàn bộ</button></div>
+<div id="track"><div id="segment"></div></div>
+<div class="marks"><button id="markIn"><span data-t>Từ</span> <b id="from"></b></button><button id="markOut"><span data-t>Đến</span> <b id="to"></b></button></div>
+<small data-t>Tua video rồi chạm Từ hoặc Đến để đặt mốc.</small>
+</div>
+<div id="quick">
+<button id="mono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18z"/></svg><span data-t>Đen trắng</span></button>
+<button id="mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg><span data-t>Tắt tiếng</span></button>
+</div>
+<div id="resize" hidden>
+<div class="line"><b data-t>Kích thước tùy chỉnh</b><button id="resetSize" data-t>Đặt lại</button></div>
+<div class="dimensions">
+<label><span data-t>Chiều rộng</span> (px)<input id="customWidth" inputmode="numeric" type="number" min="2" step="2" max="16384"></label>
+<span>×</span>
+<label><span data-t>Chiều cao</span> (px)<input id="customHeight" inputmode="numeric" type="number" min="2" step="2" max="16384"></label>
+</div>
+<label class="ratio"><input type="checkbox" checked id="lockRatio"><span data-t>Giữ tỷ lệ gốc</span></label>
+<small id="sizeHint" role="status"></small>
+</div>
+<section id="basic"></section>
+<div id="dest"><div class="output"><label><span data-t>Tên đầu ra</span><input id="out" value="ffm_export" spellcheck="false"></label><label><span data-t>Định dạng</span><select id="format"></select></label></div>
+</div>
+</div>
+<details id="outputMode">
+<summary><span><strong data-t>Chế độ nén</strong><small id="currentMode"></small><small id="summary"></small></span><b data-t>Đổi</b></summary>
+<div id="modes">
+<button id="keep"><strong data-t>Không nén</strong><small id="keepNote"></small></button>
+<button id="loss"><strong data-t>Nén lossless</strong><small data-t>Không nén mất thêm chi tiết. Tệp có thể rất lớn.</small></button>
+<button id="small"><strong data-t>Nén thường</strong><small data-t>Nén lại để giảm dung lượng. Có thể mất chi tiết.</small></button>
+</div>
+<div id="standard" hidden>
+<label><span data-t>Codec đầu ra</span><select id="encoder"></select></label>
+<small id="codecHelp"></small>
+<div class="line"><label for="amount" data-t>Mức nén</label><b id="percent"></b></div>
+<input type="range" min="5" max="90" step="1" id="amount">
+<div class="line"><small data-t>Giữ nhiều chi tiết</small><small data-t>Tệp nhỏ hơn</small></div>
+<label id="rateBox"><span data-t>Tốc độ dữ liệu</span><select id="audioRate"></select></label>
+<div id="estimate"><small data-t>Dung lượng dự kiến</small><strong id="sizeEstimate"></strong><small id="rateHint"></small></div>
+</div>
+</details>
+</div>
+</main>
+<details id="expert"><summary data-t>Chế độ chuyên gia</summary>
+<div id="advanced">
+<div id="flow"><span id="vtag"></span><i>+</i><span id="atag"></span><i>→</i><span id="ext"></span></div>
+<nav><button data-t>Video</button><button data-t>Âm thanh</button><button data-t>Bộ lọc</button><button data-t>Cắt đoạn</button></nav><section id="options"></section>
+<details><summary data-t>Thư mục cho lệnh sao chép</summary><label><input id="folder" aria-label="Thư mục cho lệnh sao chép" value="/sdcard/Download"></label></details>
+</div>
+<article>
+<div class="tools"><b>❯_</b><button id="auto">FFmpeg</button><button id="probe">FFprobe</button><button id="edit" data-t>Tự sửa</button></div>
+<small id="insight"></small><pre id="result"></pre>
+<textarea hidden id="manual" spellcheck="false" aria-label="Lệnh FFmpeg"></textarea>
+<button id="copy" data-t>Sao chép lệnh</button></article></details>
+<div id="note" role="status"></div>
+<button id="export" disabled>Xuất tệp</button>
+<dialog id="guide"><b>Cách sử dụng</b><ol><li>Chọn tệp và công cụ bên dưới video.</li><li>Chọn chất lượng rồi nhấn Xuất tệp. Giữ ứng dụng mở và chọn nơi lưu khi xử lý xong.</li><li>Cần đủ bộ nhớ trống cho tệp tạm và bản lưu.</li><li>Android cấp quyền đọc và lưu cho từng tệp bạn chọn. Không cần bật quyền truy cập toàn bộ bộ nhớ.</li><li>Lệnh tự sửa chỉ có thể sao chép.</li></ol><form method="dialog"><button>Đã hiểu</button></form></dialog>
+<dialog id="job" aria-labelledby="jobTitle">
+<div class="line"><b id="jobTitle"></b><strong id="pct"></strong></div>
+<progress id="meter" max="100"></progress>
+<div id="stats">
+<div><small data-t>Đã chạy</small><b id="elapsed">0:00</b></div>
+<div><small data-t>Còn khoảng</small><b id="eta">—</b></div>
+<div><small data-t>Đã ghi</small><b id="written">—</b></div>
+<div><small data-t>Trống trên máy</small><b id="free">—</b></div>
+</div>
+<div id="notice" role="status"></div>
+<div id="terminal">
+<pre id="cmdline"></pre>
+<pre id="streamLog"></pre>
+<pre id="statline"></pre>
+</div>
+<pre id="log"></pre>
+<button id="retrySave" hidden data-t>Chọn nơi lưu khác</button><div class="jobButtons"><button id="copyLog" data-t>Sao chép nhật ký</button><button id="stop"></button></div>
+</dialog>
+<script src="languages.js"></script><script src="app.js"></script>
+</body></html>

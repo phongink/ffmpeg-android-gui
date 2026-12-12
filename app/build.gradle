@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'vn.ffm.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'vn.ffm.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 9
+        versionName '1.0.0'
+    }
+}
+dependencies {
+    implementation 'com.moizhassan.ffmpeg:ffmpeg-kit-16kb:6.1.1'
+    implementation "com.arthenica:smart-exception-common:0.2.1"
+}
